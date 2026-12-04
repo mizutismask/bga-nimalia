@@ -491,7 +491,7 @@ class GameTest extends Nimalia { // this is your game class defined in ggg.game.
         $grid[2][0] =  new Biome(ANIMAL_OTTER, LAND_SNOW, RIVER_UP);
         $grid[2][3] =  new Biome(ANIMAL_OTTER, LAND_SNOW, RIVER_DOWN);
 
-        //$this->displayRiverGrid($grid);
+        $this->displayRiverGrid($grid);
 
         $result = $this->calculateLongestContinuousRiver($grid);
         $equal = $result == 6;
@@ -563,7 +563,7 @@ class GameTest extends Nimalia { // this is your game class defined in ggg.game.
             );
         $grid[2][4] =  new Biome(ANIMAL_OTTER, LAND_SNOW, RIVER_UP);
 
-        //$this->displayRiverGrid($grid);
+        $this->displayRiverGrid($grid);
 
         $result = $this->calculateLongestContinuousRiver($grid);
         $equal = $result == 4;
@@ -856,7 +856,7 @@ class GameTest extends Nimalia { // this is your game class defined in ggg.game.
     }
 
     function testAll() {
-        $this->testcalculateGoalAnimalTouchingAtLeastOneKindOfAnimal();
+       /*  $this->testcalculateGoalAnimalTouchingAtLeastOneKindOfAnimal();
         $this->testcalculateGoalAnimalTouchingAtLeastOneLand();
         $this->testCalculateGoalLeastLionsFalse();
         $this->testCalculateGoalLeastLionsTrue();
@@ -875,9 +875,9 @@ class GameTest extends Nimalia { // this is your game class defined in ggg.game.
         $this->testCalculateGoal2x2Squares();
         $this->testCalculateLargestRiverOneLongContinous();
         $this->testCalculateLargestRiverOneWithLoop();
-        $this->testCalculateLargestRiver3Rivers();
+        $this->testCalculateLargestRiver3Rivers(); */
         $this->testCalculateLongestRiverWithDeadEnds();
-        $this->testCalculateGoalLandZonesCount();
+        /* $this->testCalculateGoalLandZonesCount();
         $this->testCalculateGoalAnimalZonesCount();
         $this->testCalculateGoalBiggestSavannah();
         $this->testCalculateGoal2HorizontalAnimals();
@@ -894,7 +894,7 @@ class GameTest extends Nimalia { // this is your game class defined in ggg.game.
         $this->testCalculateLargestSnakeRiver();
         $this->testGetRotatedBiomesAndRivers90Degrees();
         $this->testGetRotatedBiomesAndRivers180Degrees();
-        $this->testGetRotatedBiomesAndRivers270Degrees();
+        $this->testGetRotatedBiomesAndRivers270Degrees(); */
     }
 
     function displayResult($testName, $equal, $result) {

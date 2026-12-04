@@ -31,6 +31,12 @@ class GoalRelativeLongestRiver2Players extends GameTestBase { // this is your ga
             $grid[3][2] = new Biome(ANIMAL_OTTER, LAND_SAVANNAH, RIVER_UP);
             $grid[4][2] = new Biome(ANIMAL_OTTER, LAND_JUNGLE, RIVER_DOWN);
             $grid[4][3] = new Biome(ANIMAL_OTTER, LAND_SAVANNAH, RIVER_UP);
+
+            /*
+                /\
+                 /
+                 \/
+            */
         } else if ($playerId == 2) {
             $grid = $this->convertNumbersToGrid("
                 079000
@@ -45,7 +51,7 @@ class GoalRelativeLongestRiver2Players extends GameTestBase { // this is your ga
             $grid[1][2] =  new Biome(ANIMAL_OTTER, LAND_SNOW, RIVER_DOWN);
             $grid[2][3] =  new Biome(ANIMAL_OTTER, LAND_SNOW, RIVER_DOWN);
             $grid[3][4] =  new Biome(ANIMAL_OTTER, LAND_SNOW, RIVER_DOWN);
-            $grid[5][5] =  new Biome(ANIMAL_OTTER, LAND_SNOW, RIVER_UP);
+            $grid[4][5] =  new Biome(ANIMAL_OTTER, LAND_SNOW, RIVER_UP);
         }
         return $grid;
     }

@@ -804,119 +804,50 @@ trait GoalTrait {
         return $points;
     }
 
-    function exploreRiver($biomes, &$rivers, $i, $j, $rows, $cols, $direction, $pathLength = 0, &$maxPathLength = 0) {
-        // Base cases: out of bounds, visited, not an otter, or no river
-        if ($i < 0 || $i >= $rows || $j < 0 || $j >= $cols || $rivers[$i][$j]['visited'] || $biomes[$i][$j]->animal !== ANIMAL_OTTER || $biomes[$i][$j]->river === 0) {
-            return 0;
-        }
-
-        // Check for river continuity
-        if (!($biomes[$i][$j]->river === $direction || ($direction === RIVER_UP && $biomes[$i][$j]->river === RIVER_DOWN) || ($direction === RIVER_DOWN && $biomes[$i][$j]->river === RIVER_UP))) {
-            return 0;
-        }
-
-        // Mark the current cell as visited
-        $rivers[$i][$j]['visited'] = true;
-        $size = 1; // Start with the current cell
-        $branches = [];
-
-        $neighbors = [];
-        if ($biomes[$i][$j]->river === RIVER_UP) {
-            //  Up: [-1, 0, RIVER_DOWN]
-            $neighbors[] = [-1, 0, RIVER_DOWN];
-
-            //  Right: [0, 1, RIVER_DOWN];
-            $neighbors[] = [0, 1, RIVER_DOWN];
-
-            //  Up-Right: [-1, 1, RIVER_UP]
-            $neighbors[] = [-1, 1, RIVER_UP];
-
-            //  Left: [0,-1, RIVER_DOWN]
-            $neighbors[] = [0, -1, RIVER_DOWN];
-
-            //down: [1,0,RIVER_DOWN]
-            $neighbors[] = [1, 0, RIVER_DOWN];
-            // Up-Left: [-1,-1, RIVER_DOWN]
-            $neighbors[] = [-1, -1, RIVER_DOWN];
-        } elseif ($biomes[$i][$j]->river === RIVER_DOWN) {
-            //  Down: [1, 0, RIVER_UP]
-            $neighbors[] = [1, 0, RIVER_UP];
-
-            // Right: [0, 1, RIVER_UP]
-            $neighbors[] = [0, 1, RIVER_UP];
-            // Down-Right: [1, 1, RIVER_DOWN]
-            $neighbors[] = [1, 1, RIVER_DOWN];
-
-            //  Left : [0,-1, RIVER_UP]
-            $neighbors[] = [0, -1, RIVER_UP];
-            // up: [-1,0,RIVER_UP]
-            $neighbors[] = [-1, 0, RIVER_UP];
-            // Down-Left:[1,-1, RIVER_UP]
-            $neighbors[] = [1, -1, RIVER_UP];
-        }
-
-        // Explore neighbors
-        foreach ($neighbors as [$di, $dj, $neighborDirection]) {
-            $ni = $i + $di;
-            $nj = $j + $dj;
-
-            // Check bounds, river existence, and otter
-            if ($ni >= 0 && $ni < $rows && $nj >= 0 && $nj < $cols && $biomes[$ni][$nj]->river !== 0 && $biomes[$ni][$nj]->animal === ANIMAL_OTTER) {
-                // Check for river continuity
-               $branches[]= $this->exploreRiver($biomes, $rivers, $ni, $nj, $rows, $cols, $neighborDirection, $pathLength + 1, $maxPathLength);
-            }
-        }
-
-        $size += array_sum($branches);
-        $currentPathLength = 0;
-         if (!empty($branches)) {
-             $currentPathLength = max(array_map(fn ($branchSize) => $branchSize > 0 ? $branchSize : 0, $branches));
-        }
-        $maxPathLength = max($maxPathLength, $currentPathLength + 1);
-        if($pathLength + 1 < $maxPathLength){
-            return 0;
-        } else {
-            return $size;
-        }
-    }
-
     /**
-     * Explore the grid to find the longest continuous river if any, and return its size. 
-     * Rivers have a direction, so they can only be continous if the corners of their direction are connected.
-     * For example, if a river goes up, its end points are the top right and bottom left corners. 
-     * If a river goes down, its end points are the top left and bottom right corners. 
-     * For 2 rivers to be continuous, they must share a common corner.
-     * It means that if a river goes up, possibles continous rivers can only be found on top, top-right, right, left, bottom-left, bottom.
-     * All 8 squares around the river must be checked, except the 2 corners in the opposite direction of the river’s direction.
-     * @param mixed $biomes coming from getGrid function
-     * @return int size
+     * Follow river segments through their shared corners. Each segment may be
+     * counted once in a route; branches cannot all be added to the same route.
      */
     function calculateLongestContinuousRiver($biomes) {
-        $rows = count($biomes);
-        $cols = count($biomes[0]);
-
-        // Initialize an array to track the visited status of each river cell
-        $rivers = array_fill(0, $rows, array_fill(0, $cols, array('visited' => false)));
-
-        $maxRiverSize = 0;
-
-        // Iterate through each cell to find the largest river
-        for ($i = 0; $i < $rows; $i++) {
-            for ($j = 0; $j < $cols; $j++) {
-                if ($biomes[$i][$j]->river !== 0 && !$rivers[$i][$j]['visited'] && $biomes[$i][$j]->animal === ANIMAL_OTTER) {
-                    // Explore the river starting from the current cell in the specified direction
-                     $maxPathLength=0;
-                    $riverSize = $this->exploreRiver($biomes, $rivers, $i, $j, $rows, $cols, $biomes[$i][$j]->river, 0, $maxPathLength);
-                   
-                    // Update the maximum river size
-                    $maxRiverSize = max($maxRiverSize, $riverSize);
-                    //reset visited state for the next iteration
-                     $rivers = array_fill(0, $rows, array_fill(0, $cols, array('visited' => false)));
+        $corners = [];
+        $segmentId = 0;
+        foreach ($biomes as $row => $cells) {
+            foreach ($cells as $col => $biome) {
+                if ($biome->animal !== ANIMAL_OTTER || !in_array($biome->river, [RIVER_UP, RIVER_DOWN], true)) {
+                    continue;
                 }
+                if ($biome->river === RIVER_UP) {
+                    $start = $row . ',' . ($col + 1);
+                    $end = ($row + 1) . ',' . $col;
+                } else {
+                    $start = $row . ',' . $col;
+                    $end = ($row + 1) . ',' . ($col + 1);
+                }
+                $corners[$start][$segmentId] = $end;
+                $corners[$end][$segmentId] = $start;
+                $segmentId++;
             }
         }
 
-        return $maxRiverSize;
+        $visited = [];
+        $explore = function ($corner) use (&$explore, &$visited, $corners) {
+            $longest = 0;
+            foreach ($corners[$corner] as $segment => $end) {
+                if (isset($visited[$segment])) {
+                    continue;
+                }
+                $visited[$segment] = true;
+                $longest = max($longest, 1 + $explore($end));
+                unset($visited[$segment]);
+            }
+            return $longest;
+        };
+
+        $longest = 0;
+        foreach ($corners as $corner => $segments) {
+            $longest = max($longest, $explore($corner));
+        }
+        return $longest;
     }
     /**
      * River length => points

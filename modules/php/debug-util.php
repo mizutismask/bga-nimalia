@@ -73,7 +73,7 @@ trait DebugUtilTrait {
         }
     }
 
-    function endGame() {
+    function debug_endGame() {
         $this->gamestate->nextState("endGame");
     }
 
