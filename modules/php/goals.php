@@ -599,14 +599,10 @@ trait GoalTrait {
                 if ($grid[$row][$col]->animal != 0) {
                     // Check if the two horizontally adjacent cells contain the same type of animal
                     if ($grid[$row][$col]->animal == $grid[$row][$col + 1]->animal) {
-                        // If the two cells are in the last two columns, they are always counted
-                        if ($col == $cols - 2) {
-                            $count++;
-                        }
-                        // Otherwise, check that the third cell does not have the same type of animal, and the previous one too
-                        elseif (
-                            $grid[$row][$col]->animal != $grid[$row][$col + 2]->animal
-                            && ($col - 1 < 0 || $grid[$row][$col]->animal != $grid[$row][$col - 1]->animal)
+                        // Only runs of exactly two animals qualify, including at the right edge.
+                        if (
+                            ($col + 2 >= $cols || $grid[$row][$col]->animal != $grid[$row][$col + 2]->animal)
+                            && ($col == 0 || $grid[$row][$col]->animal != $grid[$row][$col - 1]->animal)
                         ) {
                             $count++;
                         }
